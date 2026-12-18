@@ -1,0 +1,86 @@
+export const CARS = [
+  {
+    id: 'sports',
+    name: 'Apex GT',
+    category: 'SPORTS CAR',
+    style: 'sports',
+    description: 'Balanced twin-turbo coupe with razor-sharp cornering and responsive throttle.',
+    defaultColor: '#00d8ff',
+    swatches: ['#00d8ff', '#ff2a55', '#ffd000', '#ffffff', '#7b2fff', '#1b263b'],
+    topSpeed: 245,       // km/h
+    acceleration: 28,
+    handling: 1.05,
+    braking: 44,
+    stats: { speed: 78, accel: 80, handling: 86, braking: 82 }
+  },
+  {
+    id: 'lambo',
+    name: 'Veloce V12',
+    category: 'LAMBORGHINI-STYLE SUPERCAR',
+    style: 'lambo',
+    description: 'Low-slung wedge aerodynamics with ferocious V12 thrust and wide-track stability.',
+    defaultColor: '#ffb703',
+    swatches: ['#ffb703', '#ff4d00', '#00f5d4', '#9b5de5', '#e5e5e5', '#111111'],
+    topSpeed: 310,
+    acceleration: 36,
+    handling: 1.15,
+    braking: 50,
+    stats: { speed: 98, accel: 95, handling: 90, braking: 92 }
+  },
+  {
+    id: 'ferrari',
+    name: 'Scuderia F8',
+    category: 'FERRARI-STYLE SUPERCAR',
+    style: 'ferrari',
+    description: 'Sculpted Italian track weapon engineered for blistering apex precision.',
+    defaultColor: '#e6192e',
+    swatches: ['#e6192e', '#ffcc00', '#1d3557', '#f8f9fa', '#2b2d42', '#00bbf9'],
+    topSpeed: 300,
+    acceleration: 35,
+    handling: 1.22,
+    braking: 52,
+    stats: { speed: 95, accel: 94, handling: 97, braking: 95 }
+  },
+  {
+    id: 'bmw',
+    name: 'Bavaria M4',
+    category: 'BMW-STYLE SPORTS SEDAN',
+    style: 'bmw',
+    description: 'Muscular executive performance coupe blending effortless highway stability with grip.',
+    defaultColor: '#1e6091',
+    swatches: ['#1e6091', '#00a896', '#d90429', '#adb5bd', '#1b1b1e', '#f4a261'],
+    topSpeed: 265,
+    acceleration: 30,
+    handling: 1.08,
+    braking: 47,
+    stats: { speed: 84, accel: 83, handling: 88, braking: 86 }
+  },
+  {
+    id: 'nissan',
+    name: 'Skyline R-GT',
+    category: 'NISSAN-STYLE RACING CAR',
+    style: 'nissan',
+    description: 'All-wheel-drive street racing legend featuring high-downforce rear wing and instant launch.',
+    defaultColor: '#3a86ff',
+    swatches: ['#3a86ff', '#ff006e', '#fb5607', '#e0e1dd', '#06d6a0', '#240046'],
+    topSpeed: 285,
+    acceleration: 34,
+    handling: 1.18,
+    braking: 49,
+    stats: { speed: 90, accel: 92, handling: 94, braking: 89 }
+  },
+  {
+    id: 'suv',
+    name: 'Titan 4x4',
+    category: 'OFF-ROAD SUV',
+    style: 'suv',
+    description: 'Heavy-duty elevated chassis with massive torque and commanding road visibility.',
+    defaultColor: '#2d6a4f',
+    swatches: ['#2d6a4f', '#bc4749', '#d4a373', '#495057', '#f8f9fa', '#023e8a'],
+    topSpeed: 210,
+    acceleration: 23,
+    handling: 0.88,
+    braking: 39,
+    stats: { speed: 66, accel: 70, handling: 72, braking: 74 }
+  }
+];

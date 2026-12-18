@@ -1,0 +1,18 @@
+{
+  "name": "hand-drive-3d",
+  "version": "1.0.0",
+  "description": "HAND DRIVE 3D - AI Hand Gesture Controlled 3D Racing Game powered by Three.js and MediaPipe",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

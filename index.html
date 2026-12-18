@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAND DRIVE 3D — AI Gesture Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Speed Lines Overlay -->
+  <div id="speed-vignette"></div>
+
+  <!-- Near Miss / Event Toast -->
+  <div id="toast-container"></div>
+
+  <!-- MAIN MENU OVERLAY -->
+  <div id="main-menu" class="screen-overlay active">
+    <div class="menu-shell">
+      <div class="brand-header">
+        <div class="brand-badge">AI WEBCAM TELEMETRY</div>
+        <h1 class="brand-title">HAND DRIVE <span>3D</span></h1>
+        <p class="brand-subtitle">REAL-TIME GESTURE STEERING SIMULATOR</p>
+      </div>
+
+      <div class="menu-grid">
+        <nav class="menu-nav glass-panel">
+          <button id="btn-play" class="nav-btn primary">
+            <span class="btn-icon">▶</span>
+            <span class="btn-text">PLAY GAME</span>
+            <span class="btn-sub">LAUNCH RACE</span>
+          </button>
+          <button id="btn-garage" class="nav-btn">
+            <span class="btn-icon">🏎</span>
+            <span class="btn-text">SELECT CAR</span>
+            <span class="btn-sub" id="menu-selected-car">Apex GT</span>
+          </button>
+          <button id="btn-location" class="nav-btn">
+            <span class="btn-icon">🌍</span>
+            <span class="btn-text">SELECT LOCATION</span>
+            <span class="btn-sub" id="menu-selected-loc">City Highway</span>
+          </button>
+          <button id="btn-settings" class="nav-btn">
+            <span class="btn-icon">⚙</span>
+            <span class="btn-text">SETTINGS</span>
+            <span class="btn-sub">CONTROLS &amp; GFX</span>
+          </button>
+          <button id="btn-howto" class="nav-btn">
+            <span class="btn-icon">✋</span>
+            <span class="btn-text">HOW TO PLAY</span>
+            <span class="btn-sub">GESTURE GUIDE</span>
+          </button>
+        </nav>
+
+        <div class="menu-status-card glass-panel">
+          <div class="status-card-header">
+            <span class="dot" id="menu-cam-dot"></span>
+            <span id="menu-cam-status">CAMERA STANDBY</span>
+          </div>
+          <p class="status-desc">
+            Hold both hands in front of your webcam like a steering wheel. Tilt or move left/right to steer. Keyboard backup is always active.
+          </p>
+          <div class="quick-actions">
+            <button id="btn-init-cam-menu" class="small-btn accent">ENABLE WEBCAM</button>
+            <button id="btn-calibrate-menu" class="small-btn">CALIBRATE</button>
+          </div>
+          <div class="best-score-bar">
+            <span>HIGH SCORE</span>
+            <strong id="menu-high-score">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAR SELECTION GARAGE -->
+  <div id="garage-screen" class="screen-overlay">
+    <div class="panel-top-bar">
+      <button class="back-btn" data-back="main-menu">← BACK</button>
+      <h2>GARAGE &amp; CUSTOMIZATION</h2>
+      <div class="top-bar-spacer"></div>
+    </div>
+
+    <div class="garage-layout">
+      <div class="garage-left glass-panel">
+        <div id="car-list" class="car-list"></div>
+      </div>
+
+      <div class="garage-right glass-panel">
+        <div class="car-tag" id="garage-car-class">SPORTS CAR</div>
+        <h3 id="garage-car-name">Apex GT</h3>
+        <p id="garage-car-desc" class="car-desc"></p>
+
+        <div class="stats-group">
+          <div class="stat-row">
+            <span>TOP SPEED</span>
+            <div class="stat-bar"><div id="stat-speed" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>ACCELERATION</span>
+            <div class="stat-bar"><div id="stat-accel" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>HANDLING</span>
+            <div class="stat-bar"><div id="stat-handling" class="stat-fill"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>BRAKING</span>
+            <div class="stat-bar"><div id="stat-braking" class="stat-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="custom-section">
+          <label>PAINT FINISH</label>
+          <div id="color-swatches" class="color-swatches"></div>
+          <div class="custom-row">
+            <label for="custom-color-picker">CUSTOM COLOR</label>
+            <input type="color" id="custom-color-picker" value="#00e5ff" />
+          </div>
+          <div class="custom-row">
+            <label for="toggle-underglow">NEON UNDERGLOW</label>
+            <input type="checkbox" id="toggle-underglow" checked />
+          </div>
+        </div>
+
+        <button id="btn-equip-play" class="nav-btn primary full-width">
+          <span class="btn-text">DRIVE THIS CAR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCATION SELECTION -->
+  <div id="location-screen" class="screen-overlay">
+    <div class="panel-top-bar">
+      <button class="back-btn" data-back="main-menu">← BACK</button>
+      <h2>SELECT DRIVING ENVIRONMENT</h2>
+      <div class="top-bar-spacer"></div>
+    </div>
+    <div id="location-grid" class="location-grid"></div>
+  </div>
+
+  <!-- SETTINGS SCREEN -->
+  <div id="settings-screen" class="screen-overlay">
+    <div class="panel-top-bar">
+      <button class="back-btn" data-back="main-menu">← BACK</button>
+      <h2>SYSTEM &amp; TRACKING SETTINGS</h2>
+      <div class="top-bar-spacer"></div>
+    </div>
+    <div class="settings-card glass-panel">
+      <div class="setting-item">
+        <div>
+          <strong>Steering Sensitivity</strong>
+          <small>Adjust how sharply the car reacts to hand movement</small>
+        </div>
+        <div class="range-wrap">
+          <input type="range" id="set-sensitivity" min="0.5" max="2.5" step="0.1" value="1.3" />
+          <span id="val-sensitivity">1.3x</span>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Movement Smoothing</strong>
+          <small>Higher values prevent sudden jerks; lower feels snappier</small>
+        </div>
+        <div class="range-wrap">
+          <input type="range" id="set-smoothing" min="0.05" max="0.45" step="0.02" value="0.18" />
+          <span id="val-smoothing">0.18</span>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Auto-Accelerate Assist</strong>
+          <small>Automatically cruise forward while hands are detected (fists still brake)</small>
+        </div>
+        <input type="checkbox" id="set-auto-accel" checked />
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Graphics Quality</strong>
+          <small>Optimize rendering for standard Windows laptops</small>
+        </div>
+        <select id="set-quality">
+          <option value="low">Low (Max FPS)</option>
+          <option value="medium" selected>Medium (Balanced)</option>
+          <option value="high">High (Dynamic Shadows)</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Default Camera View</strong>
+          <small>Toggle anytime during race with [C]</small>
+        </div>
+        <select id="set-camera">
+          <option value="chase" selected>Third-Person Chase</option>
+          <option value="cockpit">Driver Cockpit</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Engine &amp; Effects Audio</strong>
+          <small>Web Audio procedural engine synthesizer</small>
+        </div>
+        <input type="checkbox" id="set-audio" checked />
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Mirror Webcam Preview</strong>
+          <small>Natural mirror view for intuitive left/right steering</small>
+        </div>
+        <input type="checkbox" id="set-mirror" checked />
+      </div>
+
+      <div class="settings-footer">
+        <button id="btn-recalibrate-settings" class="small-btn accent">CALIBRATE NEUTRAL HANDS</button>
+        <button id="btn-reset-settings" class="small-btn">RESET DEFAULTS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY SCREEN -->
+  <div id="howto-screen" class="screen-overlay">
+    <div class="panel-top-bar">
+      <button class="back-btn" data-back="main-menu">← BACK</button>
+      <h2>HOW TO PLAY</h2>
+      <div class="top-bar-spacer"></div>
+    </div>
+    <div class="howto-grid">
+      <div class="howto-card glass-panel">
+        <h3>✋ HAND GESTURE CONTROLS</h3>
+        <ul>
+          <li><strong>Hold Virtual Wheel:</strong> Raise both hands in front of the webcam at chest/shoulder height.</li>
+          <li><strong>Steer Left / Right:</strong> Rotate your hands like turning a real steering wheel OR shift both hands left/right.</li>
+          <li><strong>Drive Straight:</strong> Keep hands level and centered.</li>
+          <li><strong>Accelerate:</strong> Open hands (or enable Auto-Accelerate in Settings).</li>
+          <li><strong>Brake / Slow Down:</strong> Make <strong>closed fists</strong> with both hands.</li>
+          <li><strong>Nitro Boost:</strong> Raise both thumbs up or hold hands close together in open-palm boost pose (or hold <code>Shift</code>).</li>
+        </ul>
+      </div>
+
+      <div class="howto-card glass-panel">
+        <h3>⌨ KEYBOARD BACKUP CONTROLS</h3>
+        <ul>
+          <li><strong>Steer:</strong> <code>A</code> / <code>D</code> or <code>←</code> / <code>→</code></li>
+          <li><strong>Accelerate:</strong> <code>W</code> or <code>↑</code></li>
+          <li><strong>Brake / Reverse:</strong> <code>S</code>, <code>↓</code> or <code>Space</code></li>
+          <li><strong>Nitro Boost:</strong> <code>Shift</code></li>
+          <li><strong>Switch Camera (Chase / Cockpit):</strong> <code>C</code></li>
+          <li><strong>Calibrate Neutral Position:</strong> <code>K</code></li>
+          <li><strong>Pause / Restart:</strong> <code>P</code> or <code>Esc</code> / <code>R</code></li>
+        </ul>
+      </div>
+
+      <div class="howto-card glass-panel">
+        <h3>🏆 SCORING &amp; TIPS</h3>
+        <ul>
+          <li><strong>Distance &amp; Speed:</strong> Driving faster multiplies your score rate.</li>
+          <li><strong>Near Misses:</strong> Pass traffic closely at high speed for <strong>+250 BONUS</strong> combos.</li>
+          <li><strong>Good Lighting:</strong> Face a light source so MediaPipe locks onto both hands cleanly.</li>
+          <li><strong>Hand Loss Protection:</strong> If a hand leaves view, steering smoothly centers automatically.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALIBRATION MODAL -->
+  <div id="calibration-modal" class="modal-overlay">
+    <div class="modal-card glass-panel">
+      <div class="brand-badge">HAND TRACKING CALIBRATION</div>
+      <h3>HOLD YOUR VIRTUAL STEERING WHEEL</h3>
+      <p id="calib-instruction">
+        Position both hands comfortably in front of the camera as if holding a steering wheel, then click <strong>LOCK NEUTRAL</strong> (or wait for auto-lock).
+      </p>
+      <div class="calib-meter">
+        <div id="calib-progress" class="calib-fill"></div>
+      </div>
+      <div id="calib-live-status" class="calib-status">Waiting for webcam...</div>
+      <div class="modal-actions">
+        <button id="btn-calib-confirm" class="nav-btn primary">LOCK NEUTRAL &amp; RACE</button>
+        <button id="btn-calib-skip" class="small-btn">USE KEYBOARD ONLY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-chip glass-panel">
+        <span class="hud-label">SCORE</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="hud-chip glass-panel">
+        <span class="hud-label">DISTANCE</span>
+        <strong id="hud-distance">0.00 km</strong>
+      </div>
+      <div class="hud-chip glass-panel hud-meta">
+        <span id="hud-car-name">Apex GT</span>
+        <small id="hud-loc-name">City Highway</small>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-hud-cam" class="hud-icon-btn" title="Switch Camera [C]">🎥</button>
+        <button id="btn-hud-calib" class="hud-icon-btn" title="Calibrate Hands [K]">🎯</button>
+        <button id="btn-hud-pause" class="hud-icon-btn" title="Pause [P]">⏸</button>
+        <button id="btn-hud-restart" class="hud-icon-btn" title="Restart [R]">↻</button>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Live Webcam + Hand Landmarks + Steering Wheel Telemetry -->
+    <div class="webcam-widget glass-panel" id="webcam-widget">
+      <div class="webcam-header">
+        <span class="dot" id="hud-cam-dot"></span>
+        <span id="hud-cam-status">INITIALIZING...</span>
+        <span class="gesture-pill" id="hud-gesture">NEUTRAL</span>
+      </div>
+      <div class="webcam-canvas-wrap">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="webcam-overlay" width="320" height="240"></canvas>
+      </div>
+      <div class="steer-bar-wrap">
+        <div class="steer-bar-track">
+          <div class="steer-center-mark"></div>
+          <div id="steer-indicator" class="steer-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Speedometer & Nitro -->
+    <div class="speedo-widget glass-panel">
+      <div class="speed-readout">
+        <span id="hud-speed">0</span>
+        <small>KM/H</small>
+      </div>
+      <div class="rpm-bar-wrap">
+        <div id="hud-rpm-fill" class="rpm-fill"></div>
+      </div>
+      <div class="nitro-row">
+        <span>NITRO</span>
+        <div class="nitro-bar"><div id="hud-nitro-fill" class="nitro-fill"></div></div>
+      </div>
+      <div class="gear-row">
+        <span>GEAR <strong id="hud-gear">1</strong></span>
+        <span id="hud-control-mode">HAND + KB</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-modal" class="modal-overlay">
+    <div class="modal-card glass-panel">
+      <h2>GAME PAUSED</h2>
+      <div class="modal-stack">
+        <button id="btn-resume" class="nav-btn primary">RESUME RACE</button>
+        <button id="btn-pause-calib" class="nav-btn">RE-CALIBRATE HANDS</button>
+        <button id="btn-pause-restart" class="nav-btn">RESTART RACE</button>
+        <button id="btn-pause-menu" class="nav-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRASH / RACE SUMMARY MODAL -->
+  <div id="gameover-modal" class="modal-overlay">
+    <div class="modal-card glass-panel">
+      <div class="brand-badge danger">COLLISION DETECTED</div>
+      <h2>RUN COMPLETE</h2>
+      <div class="summary-stats">
+        <div><span>FINAL SCORE</span><strong id="go-score">0</strong></div>
+        <div><span>DISTANCE</span><strong id="go-distance">0.00 km</strong></div>
+        <div><span>TOP SPEED</span><strong id="go-topspeed">0 km/h</strong></div>
+        <div><span>NEAR MISSES</span><strong id="go-nearmiss">0</strong></div>
+      </div>
+      <div class="modal-stack">
+        <button id="btn-go-restart" class="nav-btn primary">RACE AGAIN</button>
+        <button id="btn-go-menu" class="nav-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
